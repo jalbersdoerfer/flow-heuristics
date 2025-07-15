@@ -27,9 +27,9 @@ def get_best_edge_index(travel_times, beta):
             return index
 
 
-def run_model(alphas, beta, T, calculation_steps, service_rate, plot_data=False):
+def run_model(alphas, beta, time_horizon, calculation_steps, service_rate, plot_data=False):
     # Calculate the list of the values where the functions get evaluated
-    evaluation_times = np.linspace(0, T, calculation_steps + 1).tolist()
+    evaluation_times = np.linspace(0, time_horizon, calculation_steps + 1).tolist()
 
     # edge inflows and outflows. the lists are of the form u_intervals = [[intervals edge 0], [intervals edge 1], ... ]
     u_intervals = []
@@ -55,7 +55,7 @@ def run_model(alphas, beta, T, calculation_steps, service_rate, plot_data=False)
         best_edge_index = get_best_edge_index(travel_times, beta)
 
         # check if there is still an edge where flows can reach the target before T
-        if min(travel_times) < T - t:
+        if min(travel_times) < time_horizon - t:
 
             # get the index of t in evaluation times to get the next evaluation time to set the inflowfunktion
             # interval from t to next t
@@ -86,7 +86,7 @@ def run_model(alphas, beta, T, calculation_steps, service_rate, plot_data=False)
         else:
             # set the flow in the remaining interval (t,T) to zero and calculate and update v
             for edge_index in range(len(alphas)):
-                u_intervals[edge_index] = u_intervals[edge_index] + [(t, T)]
+                u_intervals[edge_index] = u_intervals[edge_index] + [(t, time_horizon)]
                 u_values[edge_index] = u_values[edge_index] + [0]
                 v_intervals[edge_index], v_values[edge_index] = get_v_of_stepfunction(u_intervals[edge_index],
                                                                                       u_values[edge_index],
@@ -100,7 +100,7 @@ def run_model(alphas, beta, T, calculation_steps, service_rate, plot_data=False)
         pmd.plot_edge_traveltimes(evaluation_times, list_of_traveltimes[:-1])
         pmd.plot_edge_flows(u_intervals, u_values, v_intervals, v_values)
         pmd.plot_inflow_distribution(u_intervals, u_values)
-        pmd.plot_sum_of_outflow_over_t(T, v_intervals, v_values)
+        pmd.plot_sum_of_outflow_over_t(time_horizon, v_intervals, v_values)
     else:
         return v_intervals, v_values
 
@@ -108,21 +108,21 @@ def run_model(alphas, beta, T, calculation_steps, service_rate, plot_data=False)
 ##### Modellparameter #####
 
 # list of the edge alphas
-list_of_alphas = [4, 8, 6, 2]
+LIST_OF_ALPHAS = [4, 8, 6, 2]
 
 # list of the edge betas
-list_of_betas = [0.05, 0.2, 0.01, 0.3]
+LIST_OF_BETAS = [0.05, 0.2, 0.01, 0.3]
 
 # Time horizon T
-time_horizon = 30
+TIME_HORIZON = 30
 
 # number of calculation of tau(t) in [0,T]
-calc_steps = 30
+CALC_STEPS = 30
 
 # constant service rate
-serve_rate = 10
+SERVICE_RATE = 10
 
-run_model(list_of_alphas, list_of_betas, time_horizon, calc_steps, serve_rate, True)
+run_model(LIST_OF_ALPHAS, LIST_OF_BETAS, TIME_HORIZON, CALC_STEPS, SERVICE_RATE, True)
 
 # ### comparing if smaller intervals make a grater outflow
 # v_intervals_list = []
