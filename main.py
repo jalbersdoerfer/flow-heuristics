@@ -27,9 +27,9 @@ def get_best_edge_index(travel_times, beta):
             return index
 
 
-def run_model(alphas, beta, time_horizon, calculation_steps, service_rate, plot_data=False):
-    # Calculate the list of the values where the functions get evaluated
-    evaluation_times = np.linspace(0, time_horizon, calculation_steps + 1).tolist()
+def run_model(alphas, beta, time_horizon, service_rate, evaluation_points, plot_data=False):
+    """Run the model with the given parameters. If plot_data is True then plot the model data,
+    return the v_intervals and v_values otherwise"""
 
     # edge inflows and outflows. the lists are of the form u_intervals = [[intervals edge 0], [intervals edge 1], ... ]
     u_intervals = []
@@ -49,7 +49,7 @@ def run_model(alphas, beta, time_horizon, calculation_steps, service_rate, plot_
     ##### Model Main Loop #####
     ### fills the edge inflows and outflows #####
 
-    for t in evaluation_times:
+    for t in evaluation_points:
 
         # get the index of the best edge
         best_edge_index = get_best_edge_index(travel_times, beta)
@@ -59,13 +59,13 @@ def run_model(alphas, beta, time_horizon, calculation_steps, service_rate, plot_
 
             # get the index of t in evaluation times to get the next evaluation time to set the inflowfunktion
             # interval from t to next t
-            t_index = evaluation_times.index(t)
+            t_index = evaluation_points.index(t)
 
             # update the inflow  and  outflow function  and the travel times of each edge where the whole service rate
             # goes to the best edge
             for edge_index in range(len(alphas)):  # range(len(alphas)) represents the number of edges
                 # update the u_intervals which is the same for each edge
-                u_intervals[edge_index] = u_intervals[edge_index] + [(t, evaluation_times[t_index + 1])]
+                u_intervals[edge_index] = u_intervals[edge_index] + [(t, evaluation_points[t_index + 1])]
                 # update the u_values where all the flow goes to the best edge
                 if edge_index == best_edge_index:
                     u_values[edge_index] = u_values[edge_index] + [service_rate]
@@ -79,7 +79,7 @@ def run_model(alphas, beta, time_horizon, calculation_steps, service_rate, plot_
                                                                                       beta[edge_index])
 
                 # update the new travel time for the next evaluation time
-                travel_times[edge_index] = get_tau(evaluation_times[t_index + 1], u_intervals[edge_index],
+                travel_times[edge_index] = get_tau(evaluation_points[t_index + 1], u_intervals[edge_index],
                                                    u_values[edge_index], v_intervals[edge_index], v_values[edge_index],
                                                    alphas[edge_index], beta[edge_index])
 
@@ -97,7 +97,7 @@ def run_model(alphas, beta, time_horizon, calculation_steps, service_rate, plot_
         list_of_traveltimes.append(travel_times.copy())
     if plot_data:
         ####### Plot the data #######
-        pmd.plot_edge_traveltimes(evaluation_times, list_of_traveltimes[:-1])
+        pmd.plot_edge_traveltimes(evaluation_points, list_of_traveltimes[:-1])
         pmd.plot_edge_flows(u_intervals, u_values, v_intervals, v_values)
         pmd.plot_inflow_distribution(u_intervals, u_values)
         pmd.plot_sum_of_outflow_over_t(time_horizon, v_intervals, v_values)
@@ -113,16 +113,20 @@ LIST_OF_ALPHAS = [4, 8, 6, 2]
 # list of the edge betas
 LIST_OF_BETAS = [0.05, 0.2, 0.01, 0.3]
 
+# constant service rate
+SERVICE_RATE = 10
+
 # Time horizon T
 TIME_HORIZON = 30
 
 # number of calculation of tau(t) in [0,T]
 CALC_STEPS = 30
 
-# constant service rate
-SERVICE_RATE = 10
+# Create the list with the time values where the travel time functions get evaluated
+# e.g. time_horizon = 6, calculation_steps = 3 -> evaluation_points = [0.0, 2.0, 4.0, 6.0]
+EVALUATION_POINTS = np.linspace(0, TIME_HORIZON, CALC_STEPS + 1).tolist()
 
-run_model(LIST_OF_ALPHAS, LIST_OF_BETAS, TIME_HORIZON, CALC_STEPS, SERVICE_RATE, True)
+run_model(LIST_OF_ALPHAS, LIST_OF_BETAS, TIME_HORIZON, SERVICE_RATE, EVALUATION_POINTS, True)
 
 # ### comparing if smaller intervals make a grater outflow
 # v_intervals_list = []
