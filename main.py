@@ -108,10 +108,10 @@ def run_model(alphas, beta, T, calculation_steps, service_rate, plot_data=False)
 ##### Modellparameter #####
 
 # list of the edge alphas
-list_of_alphas = [4, 4]
+list_of_alphas = [4, 8, 6, 2]
 
 # list of the edge betas
-list_of_betas = [0.05, 0.02]
+list_of_betas = [0.05, 0.2, 0.01, 0.3]
 
 # Time horizon T
 time_horizon = 30
