@@ -26,25 +26,40 @@ def get_best_edge_index(travel_times, beta):
         if beta[index] == minimal_beta:
             return index
 
+def initialize_model(alphas):
+    """Returns the empty lists for the data generated in the run_model method."""
+    # Intervals in which the inflows are constant
+    u_intervals = [[] for i in range(len(alphas))]
+
+    # Inflow values for the intervals
+    u_values = [[] for i in range(len(alphas))]
+
+    # Intervals in which the outflows are constant
+    v_intervals = [[] for i in range(len(alphas))]
+
+    # Outflow values for the intervals
+    v_values = [[] for i in range(len(alphas))]
+
+    # the edge travel times at the beginning are the free flow times of the edges
+    travel_times = [alpha for alpha in alphas]
+
+    # travel times for each evaluation point are saved in this list for plotting
+    list_of_travel_times = [[i for i in alphas]]
+
+    return u_intervals, u_values, v_intervals, v_values, travel_times, list_of_travel_times
+
 
 def run_model(alphas, beta, time_horizon, service_rate, evaluation_points, plot_data=False):
     """Run the model with the given parameters. If plot_data is True then plot the model data,
-    return the v_intervals and v_values otherwise"""
+    return the v_intervals and v_values otherwise.
+    The initialization returns empty lists of the form: u_intervals = [[intervals edge 0], [intervals edge 1], ... ]
+    where u_intervals contains the intervals in which the inflows are constant and u_values contains
+    the corresponding values. v_intervals and v_values contain the corresponding data for the outflows.
+    The travel_times list contains the travel times at the current evaluation point which are the free flow times
+    at the beginning. The list_of_traveltimes list contains the edge travel times for each evaluation point
+    for plotting. """
 
-    # edge inflows and outflows. the lists are of the form u_intervals = [[intervals edge 0], [intervals edge 1], ... ]
-    u_intervals = []
-    u_values = []
-    v_intervals = []
-    v_values = []
-    for i in range(len(alphas)):
-        u_intervals.append([])
-        u_values.append([])
-        v_intervals.append([])
-        v_values.append([])
-
-    # Am Anfang sind die Durchflusszeiten die Free-Flow-Times
-    travel_times = [i for i in alphas]
-    list_of_traveltimes = [[i for i in alphas]]
+    u_intervals, u_values, v_intervals, v_values, travel_times, list_of_travel_times = initialize_model(alphas)
 
     ##### Model Main Loop #####
     ### fills the edge inflows and outflows #####
@@ -94,10 +109,10 @@ def run_model(alphas, beta, time_horizon, service_rate, evaluation_points, plot_
                                                                                       beta[edge_index])
 
         # update the list of traveltimes for plotting
-        list_of_traveltimes.append(travel_times.copy())
+        list_of_travel_times.append(travel_times.copy())
     if plot_data:
         ####### Plot the data #######
-        pmd.plot_edge_traveltimes(evaluation_points, list_of_traveltimes[:-1])
+        pmd.plot_edge_traveltimes(evaluation_points, list_of_travel_times[:-1])
         pmd.plot_edge_flows(u_intervals, u_values, v_intervals, v_values)
         pmd.plot_inflow_distribution(u_intervals, u_values)
         pmd.plot_sum_of_outflow_over_t(time_horizon, v_intervals, v_values)
