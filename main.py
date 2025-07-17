@@ -3,28 +3,32 @@ from calculate_v_for_stepfunction import get_v_of_stepfunction
 from calculate_tau import get_tau
 import plot_model_data as pmd
 
-# returns the index of the edge with minimal travel_time. if there are more with the same minimal travel_time ->
-# choose the one with the best beta
-def get_best_edge_index(travel_times, beta):
+def get_best_edge_index(travel_times, betas):
+    """Returns the index of the fastest edge. The variable travel_time contains the travel time of each
+    edge at this moment. The variable betas contains the edge betas. If there are multiple fastest edges then the
+    one with the smallest beta gets returned. If these are also the same then the first one will be picked.
+    Before that it could make sense to choose the one with the smallest alpha but this has not yet
+    been investigated."""
+
     # get the minimal value in travel times
     min_value = min(travel_times)
 
-    # get all the indexes of the edges with minimal values
-    minimal_value_indexes = []
-    for index in range(len(travel_times)):
-        if travel_times[index] == min_value:
-            minimal_value_indexes.append(index)
+    # get all the indexes of the edges with the minimal value (for the case that there are more than one)
+    minimal_value_indexes = [index for index, value in enumerate(travel_times) if value == min_value]
 
-    # get all the beta values for the minimal travel time edges
-    beta_subset = [beta[index] for index in minimal_value_indexes]
-
-    # get the minimal beta
-    minimal_beta = min(beta_subset)
-
-    # get the best overall index
-    for index in minimal_value_indexes:
-        if beta[index] == minimal_beta:
-            return index
+    # if there is only one index then return the index. If there are more than one return the one with the smallest
+    # corresponding beta
+    if len(minimal_value_indexes) == 1:
+        return minimal_value_indexes[0]
+    else:
+        # get the corresponding betas to the fastest edges
+        corresponding_betas = [betas[val] for val in minimal_value_indexes]
+        # find the minimal value
+        minimal_beta_value = min(corresponding_betas)
+        # Get the index of the minimal value in the corresponding_betas list
+        min_index = corresponding_betas.index(minimal_beta_value)
+        # Return the corresponding index in the minimal_value_indexes list
+        return minimal_value_indexes[min_index]
 
 def initialize_model(alphas):
     """Returns the empty lists for the data generated in the run_model method."""
@@ -40,6 +44,7 @@ def initialize_model(alphas):
     # Outflow values for the intervals
     v_values = [[] for i in range(len(alphas))]
 
+    # The current travel_time at time t of each edge is stored in this variable
     # the edge travel times at the beginning are the free flow times of the edges
     travel_times = [alpha for alpha in alphas]
 
@@ -57,16 +62,16 @@ def run_model(alphas, beta, time_horizon, service_rate, evaluation_points, plot_
     the corresponding values. v_intervals and v_values contain the corresponding data for the outflows.
     The travel_times list contains the travel times at the current evaluation point which are the free flow times
     at the beginning. The list_of_traveltimes list contains the edge travel times for each evaluation point
-    for plotting. """
+    for plotting."""
 
     u_intervals, u_values, v_intervals, v_values, travel_times, list_of_travel_times = initialize_model(alphas)
 
     ##### Model Main Loop #####
-    ### fills the edge inflows and outflows #####
+    ### Generates the data of the fastest-edge algorithm ###
 
     for t in evaluation_points:
 
-        # get the index of the best edge
+        # get the index of the fastest edge at time t
         best_edge_index = get_best_edge_index(travel_times, beta)
 
         # check if there is still an edge where flows can reach the target before T
