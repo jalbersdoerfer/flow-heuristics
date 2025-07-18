@@ -1,7 +1,7 @@
 import numpy as np
 import fastest_edge_algo as fea
 
-##### Modellparameter #####
+##### Model parameters #####
 
 # list of the edge alphas
 LIST_OF_ALPHAS = [4, 8, 6, 2]

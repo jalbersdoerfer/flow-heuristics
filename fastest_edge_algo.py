@@ -68,7 +68,7 @@ def run_model(alphas, beta, time_horizon, service_rate, evaluation_points, plot_
 
     ##### Model Main Loop #####
     ### Generates the data of the fastest-edge algorithm ###
-    for t in evaluation_points:
+    for t_index, t in enumerate(evaluation_points):
 
         # get the index of the fastest edge at time t
         best_edge_index = get_best_edge_index(current_travel_times, beta)
@@ -76,16 +76,14 @@ def run_model(alphas, beta, time_horizon, service_rate, evaluation_points, plot_
         # check if there is still an edge where flows can reach the target before T
         if min(current_travel_times) < time_horizon - t:
 
-            # get the index of t in evaluation times to get the next evaluation time to set the inflowfunktion
-            # interval from t to next t
-            t_index = evaluation_points.index(t)
-
             # update the inflow  and  outflow function  and the travel times of each edge where the whole service rate
             # goes to the best edge
-            for edge_index in range(len(alphas)):  # range(len(alphas)) represents the number of edges
-                # update the u_intervals which is the same for each edge
+            for edge_index, val in enumerate(alphas):
+                # add the time interval (t, t+timedelta) to the u_intervals list. This is the same for each edge
                 u_intervals[edge_index] = u_intervals[edge_index] + [(t, evaluation_points[t_index + 1])]
-                # update the u_values where all the flow goes to the best edge
+
+                # add the corresponding inflow of the edges to the u_values list where the inflow for the fastest
+                # edge is the service rate and the inflow for the other edges is 0.
                 if edge_index == best_edge_index:
                     u_values[edge_index] = u_values[edge_index] + [service_rate]
                 else:
@@ -103,8 +101,8 @@ def run_model(alphas, beta, time_horizon, service_rate, evaluation_points, plot_
                                                    alphas[edge_index], beta[edge_index])
 
         else:
-            # set the flow in the remaining interval (t,T) to zero and calculate and update v
-            for edge_index in range(len(alphas)):
+            # set the inflow of all edges in the remaining interval (t,T) to zero and calculate and update v
+            for edge_index, value in enumerate(alphas):
                 u_intervals[edge_index] = u_intervals[edge_index] + [(t, time_horizon)]
                 u_values[edge_index] = u_values[edge_index] + [0]
                 v_intervals[edge_index], v_values[edge_index] = get_v_of_stepfunction(u_intervals[edge_index],
@@ -122,5 +120,3 @@ def run_model(alphas, beta, time_horizon, service_rate, evaluation_points, plot_
         pmd.plot_sum_of_outflow_over_t(time_horizon, v_intervals, v_values)
     else:
         return v_intervals, v_values
-
-
