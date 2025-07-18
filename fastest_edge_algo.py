@@ -46,12 +46,12 @@ def initialize_model(alphas):
 
     # The current travel_time at time t of each edge is stored in this variable
     # the edge travel times at the beginning are the free flow times of the edges
-    travel_times = [alpha for alpha in alphas]
+    current_travel_times = [alpha for alpha in alphas]
 
     # travel times for each evaluation point are saved in this list for plotting
     list_of_travel_times = [[i for i in alphas]]
 
-    return u_intervals, u_values, v_intervals, v_values, travel_times, list_of_travel_times
+    return u_intervals, u_values, v_intervals, v_values, current_travel_times, list_of_travel_times
 
 
 def run_model(alphas, beta, time_horizon, service_rate, evaluation_points, plot_data=False):
@@ -64,18 +64,17 @@ def run_model(alphas, beta, time_horizon, service_rate, evaluation_points, plot_
     at the beginning. The list_of_traveltimes list contains the edge travel times for each evaluation point
     for plotting."""
 
-    u_intervals, u_values, v_intervals, v_values, travel_times, list_of_travel_times = initialize_model(alphas)
+    u_intervals, u_values, v_intervals, v_values, current_travel_times, list_of_travel_times = initialize_model(alphas)
 
     ##### Model Main Loop #####
     ### Generates the data of the fastest-edge algorithm ###
-
     for t in evaluation_points:
 
         # get the index of the fastest edge at time t
-        best_edge_index = get_best_edge_index(travel_times, beta)
+        best_edge_index = get_best_edge_index(current_travel_times, beta)
 
         # check if there is still an edge where flows can reach the target before T
-        if min(travel_times) < time_horizon - t:
+        if min(current_travel_times) < time_horizon - t:
 
             # get the index of t in evaluation times to get the next evaluation time to set the inflowfunktion
             # interval from t to next t
@@ -99,7 +98,7 @@ def run_model(alphas, beta, time_horizon, service_rate, evaluation_points, plot_
                                                                                       beta[edge_index])
 
                 # update the new travel time for the next evaluation time
-                travel_times[edge_index] = get_tau(evaluation_points[t_index + 1], u_intervals[edge_index],
+                current_travel_times[edge_index] = get_tau(evaluation_points[t_index + 1], u_intervals[edge_index],
                                                    u_values[edge_index], v_intervals[edge_index], v_values[edge_index],
                                                    alphas[edge_index], beta[edge_index])
 
@@ -114,7 +113,7 @@ def run_model(alphas, beta, time_horizon, service_rate, evaluation_points, plot_
                                                                                       beta[edge_index])
 
         # update the list of traveltimes for plotting
-        list_of_travel_times.append(travel_times.copy())
+        list_of_travel_times.append(current_travel_times.copy())
     if plot_data:
         ####### Plot the data #######
         pmd.plot_edge_traveltimes(evaluation_points, list_of_travel_times[:-1])
