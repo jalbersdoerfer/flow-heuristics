@@ -1,5 +1,5 @@
 import numpy as np
-import fastest_edge_algo as fea
+import algorithms as alg
 
 ##### Model parameters #####
 
@@ -19,11 +19,11 @@ TIME_HORIZON = 30
 CALC_STEPS = 30
 
 # Create the list with the time values where the travel time functions get evaluated
-# e.g. time_horizon = 6, calculation_steps = 3 -> evaluation_points = [0.0, 2.0, 4.0, 6.0]
+# e.g. tiqme_horizon = 6, calculation_steps = 3 -> evaluation_points = [0.0, 2.0, 4.0, 6.0]
 EVALUATION_POINTS = np.linspace(0, TIME_HORIZON, CALC_STEPS + 1).tolist()
 
 # plotting the fastest edge model behaviour with the given parameters
-fea.run_model(LIST_OF_ALPHAS, LIST_OF_BETAS, TIME_HORIZON, SERVICE_RATE, EVALUATION_POINTS, True)
+alg.run_model(LIST_OF_ALPHAS, LIST_OF_BETAS, TIME_HORIZON, SERVICE_RATE, EVALUATION_POINTS, True)
 
 
 
