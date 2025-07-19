@@ -1,128 +1,35 @@
 import numpy as np
-from calculate_v_for_stepfunction import get_v_of_stepfunction
-from calculate_tau import get_tau
-import plot_model_data as pmd
+import fastest_edge_algo as fea
 
-# returns the index of the edge with minimal travel_time. if there are more with the same minimal travel_time ->
-# choose the one with the best beta
-def get_best_edge_index(travel_times, beta):
-    # get the minimal value in travel times
-    min_value = min(travel_times)
-
-    # get all the indexes of the edges with minimal values
-    minimal_value_indexes = []
-    for index in range(len(travel_times)):
-        if travel_times[index] == min_value:
-            minimal_value_indexes.append(index)
-
-    # get all the beta values for the minimal travel time edges
-    beta_subset = [beta[index] for index in minimal_value_indexes]
-
-    # get the minimal beta
-    minimal_beta = min(beta_subset)
-
-    # get the best overall index
-    for index in minimal_value_indexes:
-        if beta[index] == minimal_beta:
-            return index
-
-
-def run_model(alphas, beta, T, calculation_steps, service_rate, plot_data=False):
-    # Calculate the list of the values where the functions get evaluated
-    evaluation_times = np.linspace(0, T, calculation_steps + 1).tolist()
-
-    # edge inflows and outflows. the lists are of the form u_intervals = [[intervals edge 0], [intervals edge 1], ... ]
-    u_intervals = []
-    u_values = []
-    v_intervals = []
-    v_values = []
-    for i in range(len(alphas)):
-        u_intervals.append([])
-        u_values.append([])
-        v_intervals.append([])
-        v_values.append([])
-
-    # Am Anfang sind die Durchflusszeiten die Free-Flow-Times
-    travel_times = [i for i in alphas]
-    list_of_traveltimes = [[i for i in alphas]]
-
-    ##### Model Main Loop #####
-    ### fills the edge inflows and outflows #####
-
-    for t in evaluation_times:
-
-        # get the index of the best edge
-        best_edge_index = get_best_edge_index(travel_times, beta)
-
-        # check if there is still an edge where flows can reach the target before T
-        if min(travel_times) < T - t:
-
-            # get the index of t in evaluation times to get the next evaluation time to set the inflowfunktion
-            # interval from t to next t
-            t_index = evaluation_times.index(t)
-
-            # update the inflow  and  outflow function  and the travel times of each edge where the whole service rate
-            # goes to the best edge
-            for edge_index in range(len(alphas)):  # range(len(alphas)) represents the number of edges
-                # update the u_intervals which is the same for each edge
-                u_intervals[edge_index] = u_intervals[edge_index] + [(t, evaluation_times[t_index + 1])]
-                # update the u_values where all the flow goes to the best edge
-                if edge_index == best_edge_index:
-                    u_values[edge_index] = u_values[edge_index] + [service_rate]
-                else:
-                    u_values[edge_index] = u_values[edge_index] + [0]
-
-                # update the v_intervals and v_values
-                v_intervals[edge_index], v_values[edge_index] = get_v_of_stepfunction(u_intervals[edge_index],
-                                                                                      u_values[edge_index],
-                                                                                      alphas[edge_index],
-                                                                                      beta[edge_index])
-
-                # update the new travel time for the next evaluation time
-                travel_times[edge_index] = get_tau(evaluation_times[t_index + 1], u_intervals[edge_index],
-                                                   u_values[edge_index], v_intervals[edge_index], v_values[edge_index],
-                                                   alphas[edge_index], beta[edge_index])
-
-        else:
-            # set the flow in the remaining interval (t,T) to zero and calculate and update v
-            for edge_index in range(len(alphas)):
-                u_intervals[edge_index] = u_intervals[edge_index] + [(t, T)]
-                u_values[edge_index] = u_values[edge_index] + [0]
-                v_intervals[edge_index], v_values[edge_index] = get_v_of_stepfunction(u_intervals[edge_index],
-                                                                                      u_values[edge_index],
-                                                                                      alphas[edge_index],
-                                                                                      beta[edge_index])
-
-        # update the list of traveltimes for plotting
-        list_of_traveltimes.append(travel_times.copy())
-    if plot_data:
-        ####### Plot the data #######
-        pmd.plot_edge_traveltimes(evaluation_times, list_of_traveltimes[:-1])
-        pmd.plot_edge_flows(u_intervals, u_values, v_intervals, v_values)
-        pmd.plot_inflow_distribution(u_intervals, u_values)
-        pmd.plot_sum_of_outflow_over_t(T, v_intervals, v_values)
-    else:
-        return v_intervals, v_values
-
-
-##### Modellparameter #####
+##### Model parameters #####
 
 # list of the edge alphas
-list_of_alphas = [4, 8, 6, 2]
+LIST_OF_ALPHAS = [4, 8, 6, 2]
 
 # list of the edge betas
-list_of_betas = [0.05, 0.2, 0.01, 0.3]
-
-# Time horizon T
-time_horizon = 30
-
-# number of calculation of tau(t) in [0,T]
-calc_steps = 30
+LIST_OF_BETAS = [0.05, 0.2, 0.01, 0.3]
 
 # constant service rate
-serve_rate = 10
+SERVICE_RATE = 10
 
-run_model(list_of_alphas, list_of_betas, time_horizon, calc_steps, serve_rate, True)
+# Time horizon T
+TIME_HORIZON = 30
+
+# number of calculation of tau(t) in [0,T]
+CALC_STEPS = 30
+
+# Create the list with the time values where the travel time functions get evaluated
+# e.g. time_horizon = 6, calculation_steps = 3 -> evaluation_points = [0.0, 2.0, 4.0, 6.0]
+EVALUATION_POINTS = np.linspace(0, TIME_HORIZON, CALC_STEPS + 1).tolist()
+
+# plotting the fastest edge model behaviour with the given parameters
+fea.run_model(LIST_OF_ALPHAS, LIST_OF_BETAS, TIME_HORIZON, SERVICE_RATE, EVALUATION_POINTS, True)
+
+
+
+
+
+
 
 # ### comparing if smaller intervals make a grater outflow
 # v_intervals_list = []
