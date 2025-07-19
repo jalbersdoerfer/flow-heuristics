@@ -1,3 +1,5 @@
+from http.cookiejar import cut_port_re
+
 import numpy as np
 from calculate_v_for_stepfunction import get_v_of_stepfunction
 from calculate_tau import get_tau
@@ -53,15 +55,43 @@ def initialize_model(alphas):
 
     return u_intervals, u_values, v_intervals, v_values, current_travel_times, list_of_travel_times
 
+def update_edge_flows(alphas, u_intervals, u_values, v_intervals, v_values, t_index, t, evaluation_points,
+                      current_travel_times, service_rate, best_edge_index, beta):
+    """Updates the lists of the inflow/outflow intervals and values and returns the updated lists. Also returns the
+    list with the updated travel times for each edge."""
+    for edge_index, val in enumerate(alphas):
+        # add the time interval (t, t+timedelta) to the u_intervals list. This is the same for each edge
+        u_intervals[edge_index] = u_intervals[edge_index] + [(t, evaluation_points[t_index + 1])]
+
+        # add the corresponding inflow of the edges to the u_values list where the inflow for the fastest
+        # edge is the service rate and the inflow for the other edges is 0.
+        if edge_index == best_edge_index:
+            u_values[edge_index] = u_values[edge_index] + [service_rate]
+        else:
+            u_values[edge_index] = u_values[edge_index] + [0]
+
+        # update the v_intervals and v_values
+        v_intervals[edge_index], v_values[edge_index] = get_v_of_stepfunction(u_intervals[edge_index],
+                                                                              u_values[edge_index],
+                                                                              alphas[edge_index],
+                                                                              beta[edge_index])
+
+        # update the new travel time for the next evaluation time
+        current_travel_times[edge_index] = get_tau(evaluation_points[t_index + 1], u_intervals[edge_index],
+                                                   u_values[edge_index], v_intervals[edge_index], v_values[edge_index],
+                                                   alphas[edge_index], beta[edge_index])
+
+    return u_intervals, u_values, v_intervals, v_values, current_travel_times
+
 
 def run_model(alphas, beta, time_horizon, service_rate, evaluation_points, plot_data=False):
     """Run the model with the given parameters. If plot_data is True then plot the model data,
     return the v_intervals and v_values otherwise.
     The initialization returns empty lists of the form: u_intervals = [[intervals edge 0], [intervals edge 1], ... ]
     where u_intervals contains the intervals in which the inflows are constant and u_values contains
-    the corresponding values. v_intervals and v_values contain the corresponding data for the outflows.
-    The travel_times list contains the travel times at the current evaluation point which are the free flow times
-    at the beginning. The list_of_traveltimes list contains the edge travel times for each evaluation point
+    the corresponding values in the same list format. v_intervals and v_values contain the corresponding data for
+    the outflows. The travel_times list contains the travel times at the current evaluation point which are the free
+    flow times at the beginning. The list_of_traveltimes list contains the edge travel times for each evaluation point
     for plotting."""
 
     u_intervals, u_values, v_intervals, v_values, current_travel_times, list_of_travel_times = initialize_model(alphas)
@@ -78,28 +108,18 @@ def run_model(alphas, beta, time_horizon, service_rate, evaluation_points, plot_
 
             # update the inflow  and  outflow function  and the travel times of each edge where the whole service rate
             # goes to the best edge
-            for edge_index, val in enumerate(alphas):
-                # add the time interval (t, t+timedelta) to the u_intervals list. This is the same for each edge
-                u_intervals[edge_index] = u_intervals[edge_index] + [(t, evaluation_points[t_index + 1])]
 
-                # add the corresponding inflow of the edges to the u_values list where the inflow for the fastest
-                # edge is the service rate and the inflow for the other edges is 0.
-                if edge_index == best_edge_index:
-                    u_values[edge_index] = u_values[edge_index] + [service_rate]
-                else:
-                    u_values[edge_index] = u_values[edge_index] + [0]
-
-                # update the v_intervals and v_values
-                v_intervals[edge_index], v_values[edge_index] = get_v_of_stepfunction(u_intervals[edge_index],
-                                                                                      u_values[edge_index],
-                                                                                      alphas[edge_index],
-                                                                                      beta[edge_index])
-
-                # update the new travel time for the next evaluation time
-                current_travel_times[edge_index] = get_tau(evaluation_points[t_index + 1], u_intervals[edge_index],
-                                                   u_values[edge_index], v_intervals[edge_index], v_values[edge_index],
-                                                   alphas[edge_index], beta[edge_index])
-
+            u_intervals, u_values , v_intervals, v_values, current_travel_times = update_edge_flows(alphas,
+                                                                                                    u_intervals,
+                                                                                                    u_values,
+                                                                                                    v_intervals,
+                                                                                                    v_values,
+                                                                                                    t_index, t,
+                                                                                                    evaluation_points,
+                                                                                                    current_travel_times,
+                                                                                                    service_rate,
+                                                                                                    best_edge_index,
+                                                                                                    beta)
         else:
             # set the inflow of all edges in the remaining interval (t,T) to zero and calculate and update v
             for edge_index, value in enumerate(alphas):
