@@ -1,6 +1,3 @@
-from http.cookiejar import cut_port_re
-
-import numpy as np
 from calculate_v_for_stepfunction import get_v_of_stepfunction
 from calculate_tau import get_tau
 import plot_model_data as pmd
