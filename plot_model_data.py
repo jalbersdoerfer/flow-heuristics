@@ -88,7 +88,7 @@ def plot_edge_flows(u_intervals, u_values, v_intervals, v_values):
 
 def plot_edge_traveltimes(evaluation_times, list_of_traveltimes):
     # transpose the y_values to get y-values for each edge
-    # e.g list_of_traveltimes = [[1,4,3,4], [3,4,5,2]] then
+    # e.g. list_of_traveltimes = [[1,4,3,4], [3,4,5,2]] then
     # transposed_y_values = [(1,3), (4,4), (3,5), (4,2)] which are the y-values
     # for the four edges for two evaluation times.
     y_values_transposed = []

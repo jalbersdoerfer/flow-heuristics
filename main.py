@@ -1,5 +1,6 @@
 import numpy as np
-import algorithms as alg
+import fastest_edge_algorithm
+import plot_model_data as pmd
 
 ##### Model parameters #####
 
@@ -18,14 +19,13 @@ TIME_HORIZON = 30
 # number of calculation of tau(t) in [0,T]
 CALC_STEPS = 30
 
-# Create the list with the time values where the travel time functions get evaluated
-# e.g. tiqme_horizon = 6, calculation_steps = 3 -> evaluation_points = [0.0, 2.0, 4.0, 6.0]
-EVALUATION_POINTS = np.linspace(0, TIME_HORIZON, CALC_STEPS + 1).tolist()
+# Creating a FastestEdgeAlgorithm object with the given model parameters for simulating the behaviour of the algorithm
+fea = fastest_edge_algorithm.FastestEdgeAlgorithm(LIST_OF_ALPHAS, LIST_OF_BETAS, SERVICE_RATE, TIME_HORIZON, CALC_STEPS)
 
-# plotting the fastest edge model behaviour with the given parameters
-alg.run_model(LIST_OF_ALPHAS, LIST_OF_BETAS, TIME_HORIZON, SERVICE_RATE, EVALUATION_POINTS, True)
+fea.run_model()
 
-
+print(len(fea.list_of_travel_times))
+print(len(fea.EVALUATION_POINTS))
 
 
 
