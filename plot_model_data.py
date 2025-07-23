@@ -1,8 +1,5 @@
 import matplotlib.pyplot as plt
 import numpy as np
-from calculate_tau import calculate_x_over_t
-from calculate_v_for_stepfunction import get_v_of_stepfunction
-
 
 # Returns the sum of outflow of all the edges until time x
 def get_sum_of_outflow_until_x(x, v_intervals, v_values):

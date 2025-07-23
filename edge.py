@@ -39,16 +39,18 @@ class Edge:
         combined_intervals, inflow_values, outflow_values = self.outflow.get_combined_structure(self.inflow)
         # calculate the new outflow function
         for interval, inf_val, out_val in zip(combined_intervals, inflow_values, outflow_values):
-            # calculate t_left and t_right
-            t_left = self.get_interval_border(interval[0])
-            t_right = self.get_interval_border(interval[1])
-            # create the new interval
-            new_outflow_interval = (t_left, t_right)
-            # calculate the constant outflow value in this interval
-            new_outflow_value = self.calculate_constant_outflow(inf_val, out_val)
-            # update the flow function
-            self.outflow.time_intervals.append(new_outflow_interval)
-            self.outflow.flow_values.append(new_outflow_value)
+            # Stop if inflow_values are unknown (if the value equals -100)
+            if not (inf_val == -100):
+                # calculate t_left and t_right
+                t_left = self.get_interval_border(interval[0])
+                t_right = self.get_interval_border(interval[1])
+                # create the new interval
+                new_outflow_interval = (t_left, t_right)
+                # calculate the constant outflow value in this interval
+                new_outflow_value = self.calculate_constant_outflow(inf_val, out_val)
+                # update the flow function
+                self.outflow.time_intervals.append(new_outflow_interval)
+                self.outflow.flow_values.append(new_outflow_value)
 
         # Run again as long as the outflow function is known for a shorter period than the inflow function.
         # If the maximum of the definition space of the inflow function is used terminate the loop

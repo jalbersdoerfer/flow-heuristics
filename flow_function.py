@@ -49,7 +49,8 @@ class FlowFunction:
         for index, interval in enumerate(self.time_intervals):
             if interval[0] < t <= interval[1]:
                 return self.flow_values[index]
-        raise RuntimeError("Can not evaluate flow. Flow is not defined for this t")
+        # If flow is not defined for that t return -100
+        return -100
 
 
     def get_combined_structure(self, inflow):
@@ -72,14 +73,15 @@ class FlowFunction:
         outflow_values = []
 
         for i, point in enumerate(end_points):
-            # Create the interval
-            combined_intervals.append((point, end_points[i+1]))
-            # Get the middle of the interval
-            interval_middle = (end_points[i+1] - point)/2 + point
-            # Get and append the value of the inflow and the outflow function at the interval middle
-            inflow_values.append(inflow.get_value_at(interval_middle))
-            outflow_values.append(self.get_value_at(interval_middle))
-
+            # only go into this loop when point is not the last point
+            if not (i == len(end_points)-1):
+                # Create the interval
+                combined_intervals.append((point, end_points[i + 1]))
+                # Get the middle of the interval
+                interval_middle = (end_points[i + 1] - point) / 2 + point
+                # Get and append the value of the inflow and the outflow function at the interval middle
+                inflow_values.append(inflow.get_value_at(interval_middle))
+                outflow_values.append(self.get_value_at(interval_middle))
         # return the structure
         return combined_intervals, inflow_values, outflow_values
 
