@@ -1,6 +1,4 @@
-import numpy as np
-import fastest_edge_algorithm
-import plot_model_data as pmd
+import model
 
 ##### Model parameters #####
 
@@ -19,16 +17,12 @@ TIME_HORIZON = 30
 # number of calculation of tau(t) in [0,T]
 CALC_STEPS = 30
 
-# Creating a FastestEdgeAlgorithm object with the given model parameters for simulating the behaviour of the algorithm
-fea = fastest_edge_algorithm.FastestEdgeAlgorithm(LIST_OF_ALPHAS, LIST_OF_BETAS, SERVICE_RATE, TIME_HORIZON, CALC_STEPS)
+# create the model with the given parameters
+model = model.NetworkFlowModel(LIST_OF_ALPHAS, LIST_OF_BETAS, SERVICE_RATE, TIME_HORIZON)
 
-fea.run_model()
-
-print(len(fea.list_of_travel_times))
-print(len(fea.EVALUATION_POINTS))
-
-
-
+# run the fastest edge algorithm with the given calculation steps (CAUTION: AFTER RUNNING, THE STATE OF THE ALGORITHM
+#  IS DIFFERENT (THE EDGES HAVE FLOWS NOW))
+model.run_fea(CALC_STEPS)
 
 
 # ### comparing if smaller intervals make a grater outflow

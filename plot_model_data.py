@@ -111,7 +111,7 @@ def plot_edge_traveltimes(evaluation_times, list_of_traveltimes):
     plt.legend()
     plt.grid()
 
-    plt.show(block=False)
+    plt.show(block=True)
 
 
 def plot_sum_of_outflow_over_t(T, v_intervals, v_values):
