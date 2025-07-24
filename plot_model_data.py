@@ -1,6 +1,36 @@
 import matplotlib.pyplot as plt
 import numpy as np
 
+def transpose_traveltime_list(list_of_traveltimes):
+    """Transpose and return the list from this: traveltimes = [[1,4,3,4], [3,4,5,2]] where the first list are
+    the traveltimes of the edges at time 0 and the second list are the traveltimes at time 1,
+    to this: traveltimes = [[1,3], [4,4], [3,5], [4,2]] where the first list are all the traveltimes for edge 1 the
+    second one are all the traveltimes for edge 2 and so on."""
+    y_values_transposed = [list(col) for col in zip(*list_of_traveltimes)]
+    return y_values_transposed
+
+def plot_edge_traveltimes(evaluation_times, list_of_traveltimes):
+    """Plots the edge traveltimes of all edges over time. The evaluation_times are the time points in which
+    the fastest edge algorithm chooses the fastest edge and list_of_traveltimes contains the traveltimes of all
+    the edges for each of these evaluation points."""
+
+    y_values_transposed = transpose_traveltime_list(list_of_traveltimes)
+
+    plt.figure(figsize=(10, 6))
+
+    for i, y in enumerate(y_values_transposed):
+        plt.plot(evaluation_times, y, label=f'Edge {i + 1}')
+        # Add black points at each (x, y) pair
+        plt.scatter(evaluation_times, y, color='black', s=20, zorder=5)
+
+    plt.xlabel('Time')
+    plt.ylabel('Traveltime')
+    plt.title('Edge-traveltimes at evaluation times t')
+    plt.legend()
+    plt.grid()
+
+    plt.show(block=True)
+
 # Returns the sum of outflow of all the edges until time x
 def get_sum_of_outflow_until_x(x, v_intervals, v_values):
     cummulated_outflow = 0
@@ -82,36 +112,6 @@ def plot_edge_flows(u_intervals, u_values, v_intervals, v_values):
 
     plt.show(block=False)
 
-
-def plot_edge_traveltimes(evaluation_times, list_of_traveltimes):
-    """Plots the edge traveltimes of all edges over time. The evaluation_times are the time points in which
-    the fastest edge algorithm chooses the fastest edge and list_of_traveltimes contains the traveltimes of all
-    the edges for each of these evaluation points."""
-    # transpose the y_values to get y-values for each edge
-    # e.g. list_of_traveltimes = [[1,4,3,4], [3,4,5,2]] then
-    # transposed_y_values = [(1,3), (4,4), (3,5), (4,2)] which are the y-values
-    # for the four edges for two evaluation times.
-    y_values_transposed = []
-    for i in range(len(list_of_traveltimes[0])):
-        y_values_edge_i = []
-        for j in range(len(list_of_traveltimes)):
-            y_values_edge_i.append(list_of_traveltimes[j][i])
-        y_values_transposed.append(y_values_edge_i)
-
-    plt.figure(figsize=(10, 6))
-
-    for i, y in enumerate(y_values_transposed):
-        plt.plot(evaluation_times, y, label=f'Edge {i + 1}')
-        # Add black points at each (x, y) pair
-        plt.scatter(evaluation_times, y, color='black', s=20, zorder=5)
-
-    plt.xlabel('Time')
-    plt.ylabel('Traveltime')
-    plt.title('Edge-traveltimes at evaluation times t')
-    plt.legend()
-    plt.grid()
-
-    plt.show(block=True)
 
 
 def plot_sum_of_outflow_over_t(T, v_intervals, v_values):
