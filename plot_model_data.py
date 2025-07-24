@@ -1,24 +1,16 @@
 import matplotlib.pyplot as plt
 import numpy as np
 
-def transpose_traveltime_list(list_of_traveltimes):
-    """Transpose and return the list from this: traveltimes = [[1,4,3,4], [3,4,5,2]] where the first list are
-    the traveltimes of the edges at time 0 and the second list are the traveltimes at time 1,
-    to this: traveltimes = [[1,3], [4,4], [3,5], [4,2]] where the first list are all the traveltimes for edge 1 the
-    second one are all the traveltimes for edge 2 and so on."""
-    y_values_transposed = [list(col) for col in zip(*list_of_traveltimes)]
-    return y_values_transposed
-
-def plot_edge_traveltimes(evaluation_times, list_of_traveltimes):
+def plot_edge_traveltimes(evaluation_times, edges):
     """Plots the edge traveltimes of all edges over time. The evaluation_times are the time points in which
     the fastest edge algorithm chooses the fastest edge and list_of_traveltimes contains the traveltimes of all
     the edges for each of these evaluation points."""
 
-    y_values_transposed = transpose_traveltime_list(list_of_traveltimes)
+    y_values_for_edges = [[e.get_travel_time(t) for t in evaluation_times] for e in edges]
 
     plt.figure(figsize=(10, 6))
 
-    for i, y in enumerate(y_values_transposed):
+    for i, y in enumerate(y_values_for_edges):
         plt.plot(evaluation_times, y, label=f'Edge {i + 1}')
         # Add black points at each (x, y) pair
         plt.scatter(evaluation_times, y, color='black', s=20, zorder=5)
@@ -31,21 +23,8 @@ def plot_edge_traveltimes(evaluation_times, list_of_traveltimes):
 
     plt.show(block=True)
 
-# Returns the sum of outflow of all the edges until time x
-def get_sum_of_outflow_until_x(x, v_intervals, v_values):
-    cummulated_outflow = 0
-    for edge_intervals, values in zip(v_intervals, v_values):
-        for interval, value in zip(edge_intervals, values):
-            start, end = interval
-            if x >= end:
-                cummulated_outflow = cummulated_outflow + (end - start) * value
-            elif x > start:
-                cummulated_outflow = cummulated_outflow + (x - start) * value
-    return cummulated_outflow
-
-
-# plots the distribution of the service rate from
 def plot_inflow_distribution(u_intervals, u_values):
+    """Plots the inflow for the whole system. u_values delivers the"""
     # die intervalle sind fuer jede kante gleich
     intervals = u_intervals[0]
     num_edges = len(u_values)
@@ -66,6 +45,17 @@ def plot_inflow_distribution(u_intervals, u_values):
 
     plt.show(block=False)
 
+# Returns the sum of outflow of all the edges until time x
+def get_sum_of_outflow_until_x(x, v_intervals, v_values):
+    cummulated_outflow = 0
+    for edge_intervals, values in zip(v_intervals, v_values):
+        for interval, value in zip(edge_intervals, values):
+            start, end = interval
+            if x >= end:
+                cummulated_outflow = cummulated_outflow + (end - start) * value
+            elif x > start:
+                cummulated_outflow = cummulated_outflow + (x - start) * value
+    return cummulated_outflow
 
 # plots the flows on every edge. u_intervals = [[intervals edge 1], [intervals edge 2], ...]
 def plot_edge_flows(u_intervals, u_values, v_intervals, v_values):

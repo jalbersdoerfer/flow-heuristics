@@ -1,6 +1,4 @@
 import model
-import numpy as np
-import plot_model_data as pmd
 
 ##### Model parameters #####
 
@@ -32,10 +30,7 @@ model.run_fea(TIME_DELTA, CALCULATION_HORIZON)
 
 ####### Plot Model Data #######
 # Plot Edge traveltime over time
-evaluation_points = np.arange(0, CALCULATION_HORIZON, TIME_DELTA).tolist()
-list_of_traveltimes = [[edge.get_travel_time(t) for edge in model.edges] for t in evaluation_points]
-
-pmd.plot_edge_traveltimes(evaluation_points, list_of_traveltimes)
+model.plot_edge_traveltimes(CALCULATION_HORIZON, TIME_DELTA)
 
 
 # ### comparing if smaller intervals make a grater outflow

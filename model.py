@@ -1,6 +1,7 @@
 import edge
 import numpy as np
 import math
+import plot_model_data as pmd
 
 class NetworkFlowModel:
     """This class represents a network model with parallel edges between two nodes. The time a flow particle needs
@@ -11,6 +12,8 @@ class NetworkFlowModel:
         self.edges = [edge.Edge(alpha, beta) for alpha, beta in zip(alphas, betas)]
         self.service_rate = service_rate
         self.time_horizon = time_horizon
+        # if an algorithm was run on the model the edges are filled with values and this resolves to True
+        self.model_filled = False
 
     def get_fastest_edge(self, t):
         """Returns the edge with the lowest travel time at time t. If there are no values for the given time
@@ -70,3 +73,14 @@ class NetworkFlowModel:
                 else:
                     for e in self.edges:
                         e.add_flow(current_interval, 0)
+
+        # Set the model_filled parameter to true since the model edges have values now
+        self.model_filled = True
+
+    def plot_edge_traveltimes(self, calculation_horizon, time_delta):
+        """Plots the edge traveltimes at different times depending on the calculation_horizon and the time_delta"""
+        if self.model_filled:
+            evaluation_points = np.arange(0, calculation_horizon, time_delta).tolist()
+            pmd.plot_edge_traveltimes(evaluation_points, self.edges)
+        else:
+            print("Model is empty! Run algorith first to fill edges")
