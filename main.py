@@ -25,7 +25,7 @@ CALCULATION_HORIZON = 40
 # create the model with the given parameters
 model = model.NetworkFlowModel(LIST_OF_ALPHAS, LIST_OF_BETAS, SERVICE_RATE, TIME_HORIZON)
 
-# run the fastest edge algorithm with the given calculation steps (CAUTION: AFTER RUNNING, THE STATE OF THE ALGORITHM
+# run the fastest edge algorithm with the given parameters (CAUTION: AFTER RUNNING, THE STATE OF THE ALGORITHM
 #  IS DIFFERENT (THE EDGES HAVE FLOWS NOW))
 model.run_fea(TIME_DELTA, CALCULATION_HORIZON)
 
