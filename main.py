@@ -1,4 +1,6 @@
 import model
+import numpy as np
+import plot_model_data as pmd
 
 ##### Model parameters #####
 
@@ -14,15 +16,26 @@ SERVICE_RATE = 10
 # Time horizon T
 TIME_HORIZON = 30
 
-# number of calculation of tau(t) in [0,T]
-CALC_STEPS = 30
+# The size of the interval for which the inflow stays constant before it switches in the fastest edge algo
+TIME_DELTA = 1
+
+# The calculation horizon for the model for the fastest edge algorithm
+CALCULATION_HORIZON = 40
 
 # create the model with the given parameters
 model = model.NetworkFlowModel(LIST_OF_ALPHAS, LIST_OF_BETAS, SERVICE_RATE, TIME_HORIZON)
 
 # run the fastest edge algorithm with the given calculation steps (CAUTION: AFTER RUNNING, THE STATE OF THE ALGORITHM
 #  IS DIFFERENT (THE EDGES HAVE FLOWS NOW))
-model.run_fea(CALC_STEPS)
+model.run_fea(TIME_DELTA, CALCULATION_HORIZON)
+
+
+####### Plot Model Data #######
+# Plot Edge traveltime over time
+evaluation_points = np.arange(0, CALCULATION_HORIZON, TIME_DELTA).tolist()
+list_of_traveltimes = [[edge.get_travel_time(t) for edge in model.edges] for t in evaluation_points]
+
+pmd.plot_edge_traveltimes(evaluation_points, list_of_traveltimes)
 
 
 # ### comparing if smaller intervals make a grater outflow

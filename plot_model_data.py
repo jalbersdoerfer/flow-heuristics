@@ -84,6 +84,9 @@ def plot_edge_flows(u_intervals, u_values, v_intervals, v_values):
 
 
 def plot_edge_traveltimes(evaluation_times, list_of_traveltimes):
+    """Plots the edge traveltimes of all edges over time. The evaluation_times are the time points in which
+    the fastest edge algorithm chooses the fastest edge and list_of_traveltimes contains the traveltimes of all
+    the edges for each of these evaluation points."""
     # transpose the y_values to get y-values for each edge
     # e.g. list_of_traveltimes = [[1,4,3,4], [3,4,5,2]] then
     # transposed_y_values = [(1,3), (4,4), (3,5), (4,2)] which are the y-values

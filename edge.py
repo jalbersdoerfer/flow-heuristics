@@ -37,6 +37,12 @@ class Edge:
         # get the intervals where the inflow and the outflow are constant and the corresponding
         # inflow and outflow values to calculate the next parts of the outflow function
         combined_intervals, inflow_values, outflow_values = self.outflow.get_combined_structure(self.inflow)
+
+        # Reset outflow of the edge since this gets calculated again in the next for loop and the data is
+        # still stored in the combined intervals
+        self.outflow.time_intervals = [(0, alpha)]
+        self.outflow.flow_values = [0]
+
         # calculate the new outflow function
         for interval, inf_val, out_val in zip(combined_intervals, inflow_values, outflow_values):
             # Stop if inflow_values are unknown (if the value equals -100)
