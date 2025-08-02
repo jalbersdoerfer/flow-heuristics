@@ -1,7 +1,7 @@
 import matplotlib.pyplot as plt
 import numpy as np
 
-def plot_edge_traveltimes(evaluation_times, edges):
+def plot_edge_traveltimes(evaluation_times, edges, block_plot):
     """Plots the edge traveltimes of all edges over time. The evaluation_times are the time points in which
     the fastest edge algorithm chooses the fastest edge and list_of_traveltimes contains the traveltimes of all
     the edges for each of these evaluation points."""
@@ -21,29 +21,28 @@ def plot_edge_traveltimes(evaluation_times, edges):
     plt.legend()
     plt.grid()
 
-    plt.show(block=True)
+    plt.show(block=block_plot)
 
-def plot_inflow_distribution(u_intervals, u_values):
-    """Plots the inflow for the whole system. u_values delivers the"""
-    # die intervalle sind fuer jede kante gleich
-    intervals = u_intervals[0]
-    num_edges = len(u_values)
+def plot_inflow_distribution(edges, block_plot):
+    """Plots the inflow for the whole system."""
+    num_edges = len(edges)
 
     plt.figure(figsize=(10, 6))
 
-    for edge_index in range(num_edges):
-        for i, interval in enumerate(intervals):
-            if u_values[edge_index][i] != 0:
+    # Iterate over the edges and then over the inflow intervals and plot the data
+    for edge_index, edge in enumerate(edges):
+        for i, interval in enumerate(edge.inflow.time_intervals):
+            if edge.inflow.flow_values[i] != 0:
                 plt.plot(interval, [edge_index + 1] * 2, color='black', lw=2)
 
     plt.xlabel('Time t')
     plt.ylabel('Edges')
-    plt.xticks(range(0, intervals[-1][1] + 1))
+    plt.xticks(range(0, edges[0].inflow.time_intervals[-1][1] + 1))
     plt.yticks(range(1, num_edges + 1), [f'Edge {i + 1}' for i in range(num_edges)])
     plt.title('Flow distribution in [0,T]')
     plt.grid(True)
 
-    plt.show(block=False)
+    plt.show(block=block_plot)
 
 # Returns the sum of outflow of all the edges until time x
 def get_sum_of_outflow_until_x(x, v_intervals, v_values):

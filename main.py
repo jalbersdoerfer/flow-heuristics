@@ -30,7 +30,9 @@ model.run_fea(TIME_DELTA, CALCULATION_HORIZON)
 
 ####### Plot Model Data #######
 # Plot Edge traveltime over time
-model.plot_edge_traveltimes(CALCULATION_HORIZON, TIME_DELTA)
+model.plot_edge_traveltimes(CALCULATION_HORIZON, TIME_DELTA, block_plot=False)
+# Plot inflow distribution over time
+model.plot_inflow_dist(block_plot=True)
 
 
 # ### comparing if smaller intervals make a grater outflow
