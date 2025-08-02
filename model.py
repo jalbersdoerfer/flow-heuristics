@@ -81,7 +81,7 @@ class NetworkFlowModel:
 
     def plot_edge_traveltimes(self, calculation_horizon, time_delta, block_plot):
         """Plots the edge traveltimes at different times depending on the calculation_horizon and the time_delta.
-        If block_plot is False then every following plot after this doesn't show up before this plot is closed."""
+        If block_plot is True then every following plot after this doesn't show up before this plot is closed."""
         if self.model_filled:
             evaluation_points = np.arange(0, calculation_horizon, time_delta).tolist()
             pmd.plot_edge_traveltimes(evaluation_points, self.edges, block_plot)
@@ -89,9 +89,17 @@ class NetworkFlowModel:
             print("Model is empty! Run algorith first to fill edges")
 
     def plot_inflow_dist(self, block_plot):
-        """Plots the inflow distribution over time. If show_more is False then every following plot after this
+        """Plots the inflow distribution over time. If block_plot is True then every following plot after this
         doesn't show up before this plot is closed."""
         if self.model_filled:
             pmd.plot_inflow_distribution(self.edges, block_plot)
+        else:
+            print("Model is empty! Run algorith first to fill edges")
+
+    def plot_edge_flows(self, block_plot):
+        """Plots the inflow and outflow distribution for every edge over time. If block_plot is True then every
+        following plot after this doesn't show up before this plot is closed."""
+        if self.model_filled:
+            pmd.plot_edge_flows(self.edges, block_plot)
         else:
             print("Model is empty! Run algorith first to fill edges")

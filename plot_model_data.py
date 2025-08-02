@@ -1,5 +1,6 @@
 import matplotlib.pyplot as plt
 import numpy as np
+import math
 
 def plot_edge_traveltimes(evaluation_times, edges, block_plot):
     """Plots the edge traveltimes of all edges over time. The evaluation_times are the time points in which
@@ -25,6 +26,7 @@ def plot_edge_traveltimes(evaluation_times, edges, block_plot):
 
 def plot_inflow_distribution(edges, block_plot):
     """Plots the inflow for the whole system."""
+
     num_edges = len(edges)
 
     plt.figure(figsize=(10, 6))
@@ -44,6 +46,71 @@ def plot_inflow_distribution(edges, block_plot):
 
     plt.show(block=block_plot)
 
+def get_figure_matrix(num_edges):
+    """Returns the matrix of figures for a given number of edges. If num_edges is quadratic then return
+    the square numbers. E.g. num_edges = 9 -> return 3x3. If this is not the case then return the next
+    higher square. E.g. num_edges = 10 -> return 4x4."""
+
+    # The integer part of the root of num_edges
+    sq_root = math.isqrt(num_edges)
+
+    if sq_root**2 == num_edges:
+        return sq_root, sq_root
+    else:
+        return sq_root+1, sq_root+1
+
+def plot_edge_flows(edges, block_plot):
+    """Plots the inflow and outflow distribution of each edge over time."""
+
+    # Determine how much edges to plot each edge and row depending on the number of edges
+    number_rows, number_cols = get_figure_matrix(len(edges))
+
+    fig, axs = plt.subplots(number_rows, number_cols, figsize=(15, 15))
+    # flatten Converts the 2D array into a 1D array to easily iterate over the different plots
+    axs = axs.flatten()
+
+    for edge_index, edge in enumerate(edges):
+        # fill the lists with the data
+        ax = axs[edge_index]
+
+        x_data_inflow = []
+        x_data_outflow = []
+
+        y_data_inflow = []
+        y_data_outflow = []
+
+        for interval, y_value in zip(edge.inflow.time_intervals, edge.inflow.flow_values):
+            x_start, x_end = interval
+            x_data_inflow.extend([x_start, x_end])
+            y_data_inflow.extend([y_value, y_value])
+
+        for interval, y_value in zip(edge.outflow.time_intervals, edge.outflow.flow_values):
+            x_start, x_end = interval
+            x_data_outflow.extend([x_start, x_end])
+            y_data_outflow.extend([y_value, y_value])
+
+        # Plot inflow function as a step function
+        ax.step(x_data_inflow, y_data_inflow, where='post', color='blue')
+
+        # Plot outflow function as a step function
+        ax.step(x_data_outflow, y_data_outflow, where='post', color='red')
+
+        ax.set_xlabel('Time')
+        ax.set_ylabel('Flow')
+        ax.set_title(f'Edge {edge_index + 1}')
+        ax.grid()
+
+    # Create a single legend for the entire figure
+    lines = [plt.Line2D([0], [0], color='blue', lw=2), plt.Line2D([0], [0], color='red', lw=2)]
+    labels = ['inflow', 'outflow']
+    fig.legend(lines, labels, loc='upper center', ncol=2)
+
+    # prevent overlap and leave space at the top for the legend
+    plt.tight_layout(rect=(0, 0, 1, 0.95))
+
+    plt.show(block=block_plot)
+
+
 # Returns the sum of outflow of all the edges until time x
 def get_sum_of_outflow_until_x(x, v_intervals, v_values):
     cummulated_outflow = 0
@@ -55,53 +122,6 @@ def get_sum_of_outflow_until_x(x, v_intervals, v_values):
             elif x > start:
                 cummulated_outflow = cummulated_outflow + (x - start) * value
     return cummulated_outflow
-
-# plots the flows on every edge. u_intervals = [[intervals edge 1], [intervals edge 2], ...]
-def plot_edge_flows(u_intervals, u_values, v_intervals, v_values):
-    fig, axs = plt.subplots(2, 2, figsize=(15, 15))
-    axs = axs.flatten()
-
-    for i in range(len(u_intervals)):
-        ax = axs[i]
-
-        x_coords_u = []
-        x_coords_v = []
-
-        y_coords_u = []
-        y_coords_v = []
-
-        for interval, y in zip(u_intervals[i], u_values[i]):
-            x_start, x_end = interval
-            x_coords_u.extend([x_start, x_end])
-            y_coords_u.extend([y, y])
-
-        for interval, y in zip(v_intervals[i], v_values[i]):
-            x_start, x_end = interval
-            x_coords_v.extend([x_start, x_end])
-            y_coords_v.extend([y, y])
-
-        # Plot u function as a step function
-        ax.step(x_coords_u, y_coords_u, where='post', color='blue')
-
-        # Plot v function as a step function
-        ax.step(x_coords_v, y_coords_v, where='post', color='red')
-
-        ax.set_xlabel('Time')
-        ax.set_ylabel('Flow')
-        ax.set_title(f'Edge {i + 1}')
-        ax.grid()
-
-    # Create a single legend for the entire figure
-    lines = [plt.Line2D([0], [0], color='blue', lw=2), plt.Line2D([0], [0], color='red', lw=2)]
-    labels = ['inflow', 'outflow']
-    fig.legend(lines, labels, loc='upper center', ncol=2)
-
-    # prevent overlap and leave space at the top for the legend
-    plt.tight_layout(rect=[0, 0, 1, 0.95])
-
-    plt.show(block=False)
-
-
 
 def plot_sum_of_outflow_over_t(T, v_intervals, v_values):
     x_values = np.linspace(0, T, 100)
