@@ -154,28 +154,6 @@ def plot_compare_calc_steps(time_horizon, calculation_steps_list, v_intervals_li
 
     plt.show()
 
-
-# plots the edge volume of a single edge over time for a given inflow step-function
-def plot_single_edge_volume_over_time(u_intervals, u_values, v_intervals, v_values):
-    plt.figure(figsize=(10, 6))
-    x_values = np.linspace(0, 20, 400)
-    y_values = []
-
-    # calculate y_values
-    for x in x_values:
-        y_values.append(calculate_x_over_t(x, u_intervals, u_values, v_intervals, v_values))
-
-    plt.plot(x_values, y_values, label='x(t)')
-
-    plt.xlabel('Time')
-    plt.ylabel('Edge Volume')
-    plt.title('Edge Volume over t')
-    plt.legend()
-    plt.grid()
-
-    plt.show()
-
-
 # test_u_ints = [[(0, 8), (8, 9), (9, 20)]]
 # test_u_vals = [[10, 0, 10]]
 # test_v_ints, test_v_vals = get_v_of_stepfunction(test_u_ints[0], test_u_vals[0], 4, 0.05)
