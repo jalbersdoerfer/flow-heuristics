@@ -1,5 +1,3 @@
-from dis import show_code
-
 import edge
 import numpy as np
 import math
@@ -101,5 +99,13 @@ class NetworkFlowModel:
         following plot after this doesn't show up before this plot is closed."""
         if self.model_filled:
             pmd.plot_edge_flows(self.edges, block_plot)
+        else:
+            print("Model is empty! Run algorith first to fill edges")
+
+    def plot_sum_of_outflow_until_time_horizon(self, time_horizon, block_plot):
+        """Plots the cumulated flow that reached the target until time t. If block_plot is True then every
+        following plot after this doesn't show up before this plot is closed."""
+        if self.model_filled:
+            pmd.plot_sum_of_outflow_until_time_horizon(time_horizon, self.edges, block_plot)
         else:
             print("Model is empty! Run algorith first to fill edges")

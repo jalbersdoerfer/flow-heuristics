@@ -34,7 +34,9 @@ model.plot_edge_traveltimes(CALCULATION_HORIZON, TIME_DELTA, block_plot=False)
 # Plot inflow distribution over time
 model.plot_inflow_dist(block_plot=False)
 # Plot edge flows over time
-model.plot_edge_flows(block_plot=True)
+model.plot_edge_flows(block_plot=False)
+# Plot the cumulated sum of flow that has reached the target until time t
+model.plot_sum_of_outflow_until_time_horizon(TIME_HORIZON, block_plot=True)
 
 # ### comparing if smaller intervals make a grater outflow
 # v_intervals_list = []

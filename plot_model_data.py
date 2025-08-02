@@ -110,37 +110,30 @@ def plot_edge_flows(edges, block_plot):
 
     plt.show(block=block_plot)
 
+def get_sum_of_outflow_until_t(t, edges):
+    """Returns the cumulated sum of all outflows at the target until time t"""
 
-# Returns the sum of outflow of all the edges until time x
-def get_sum_of_outflow_until_x(x, v_intervals, v_values):
-    cummulated_outflow = 0
-    for edge_intervals, values in zip(v_intervals, v_values):
-        for interval, value in zip(edge_intervals, values):
-            start, end = interval
-            if x >= end:
-                cummulated_outflow = cummulated_outflow + (end - start) * value
-            elif x > start:
-                cummulated_outflow = cummulated_outflow + (x - start) * value
-    return cummulated_outflow
+    cumulated_outflow = 0
+    for edge in edges:
+        cumulated_outflow = cumulated_outflow + edge.outflow.get_sum_of_flow(t)
+    return cumulated_outflow
 
-def plot_sum_of_outflow_over_t(T, v_intervals, v_values):
-    x_values = np.linspace(0, T, 100)
+def plot_sum_of_outflow_until_time_horizon(time_horizon, edges, block_plot):
+    """Plots the cumulated outflow that reached the target until time t"""
 
-    y_values = []
+    t_values = np.linspace(0, time_horizon, 100)
 
-    # generate y_values
-    for x in x_values:
-        y_values.append(get_sum_of_outflow_until_x(x, v_intervals, v_values))
+    y_values = [get_sum_of_outflow_until_t(t, edges) for t in t_values]
 
     plt.figure(figsize=(10, 6))
 
-    plt.plot(x_values, y_values)
+    plt.plot(t_values, y_values)
     plt.xlabel('Time')
     plt.ylabel('Sum of outflow')
     plt.title('Sum of flow reaching target until t')
     plt.grid()
 
-    plt.show()
+    plt.show(block=block_plot)
 
 
 def plot_compare_calc_steps(time_horizon, calculation_steps_list, v_intervals_list, v_values_list):
