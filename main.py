@@ -1,4 +1,5 @@
 import model
+import plot_model_data as pmd
 
 #################################### Model  ####################################
 
@@ -32,18 +33,18 @@ model.run_fea(TIME_DELTA, CALCULATION_HORIZON)
 
 ####### Plot Model Data #######
 # Plot Edge traveltime over time
-model.plot_edge_traveltimes(CALCULATION_HORIZON, TIME_DELTA, block_plot=False)
+pmd.plot_edge_traveltimes(model, CALCULATION_HORIZON, TIME_DELTA, block_plot=False)
 # Plot inflow distribution over time
-model.plot_inflow_dist(block_plot=False)
+pmd.plot_inflow_distribution(model, block_plot=False)
 # Plot edge flows over time
-model.plot_edge_flows(block_plot=False)
+pmd.plot_edge_flows(model, block_plot=False)
 # Plot the cumulated sum of flow that has reached the target until time t
-model.plot_sum_of_outflow_until_time_horizon(TIME_HORIZON, block_plot=True)
+pmd.plot_sum_of_outflow_until_time_horizon(model, TIME_HORIZON, block_plot=True)
 
 # comparing if more calculation steps leat to a grater outflow
 calculation_steps = [1,2,3,4,5,6,7,100]
 # Plot the cumulated sum of outflow that has reached the target until t for the algorithm with different numbers of
 # calculation steps
-model.plot_calc_steps_comp(calculation_steps)
+#model.plot_calc_steps_comp(calculation_steps) !!!!!!!!!!!!
 
 # pmd.plot_compare_calc_steps(time_horizon, calculation_steps_list, v_intervals_list, v_values_list)
