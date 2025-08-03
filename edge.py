@@ -69,3 +69,8 @@ class Edge:
         self.inflow.update_flow_function(interval, flow_value)
         # Update the outflow depending on the new inflow
         self.generate_outflow_from_inflow(self.alpha, self.beta)
+
+    def clear_edge(self):
+        """Clears the current inflow and outflow of the edge."""
+        self.inflow = flow_function.FlowFunction()
+        self.outflow = flow_function.FlowFunction()

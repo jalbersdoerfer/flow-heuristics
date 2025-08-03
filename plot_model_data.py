@@ -28,7 +28,7 @@ def plot_edge_traveltimes(model, calculation_horizon, time_delta, block_plot):
     else:
         print("Model is empty! Run algorith first to fill edges")
 
-def plot_inflow_distribution(model, block_plot):
+def plot_inflow_distribution(model, time_horizon, block_plot):
     """Plots the inflow distribution over time for the whole system. If block_plot is True then
     every following plot after this doesn't show up before this plot is closed."""
 
@@ -45,7 +45,7 @@ def plot_inflow_distribution(model, block_plot):
 
         plt.xlabel('Time t')
         plt.ylabel('Edges')
-        plt.xticks(range(0, model.edges[0].inflow.time_intervals[-1][1] + 1))
+        plt.xticks(range(0, time_horizon + 1))
         plt.yticks(range(1, num_edges + 1), [f'Edge {i + 1}' for i in range(num_edges)])
         plt.title('Flow distribution in [0,T]')
         plt.grid(True)
@@ -73,7 +73,11 @@ def plot_edge_flows(model, block_plot):
 
     if model.model_filled:
         # Determine how much edges to plot each edge and row depending on the number of edges
-        number_rows, number_cols = get_figure_matrix(len(model.edges))
+        if len(model.edges) == 1:
+            number_rows = 1
+            number_cols = 2
+        else:
+            number_rows, number_cols = get_figure_matrix(len(model.edges))
 
         fig, axs = plt.subplots(number_rows, number_cols, figsize=(15, 15))
         # flatten Converts the 2D array into a 1D array to easily iterate over the different plots
@@ -131,10 +135,9 @@ def get_sum_of_outflow_until_t(t, edges):
     return cumulated_outflow
 
 def plot_sum_of_outflow_until_time_horizon(model, time_horizon, block_plot):
-    """Plots the cumulated outflow that reached the target until time t"""
+    """Plots the cumulated outflow that reached the target at time t until the time horizon.
+    If block_plot is True then every following plot after this doesn't show up before this plot is closed."""
 
-    """Plots the cumulated outflow that reached the target until time t. If block_plot is True then every
-            following plot after this doesn't show up before this plot is closed."""
     if model.model_filled:
         t_values = np.linspace(0, time_horizon, 100)
 
@@ -153,15 +156,18 @@ def plot_sum_of_outflow_until_time_horizon(model, time_horizon, block_plot):
         print("Model is empty! Run algorith first to fill edges")
 
 
-def plot_compare_calc_steps(time_horizon, calculation_steps_list, v_intervals_list, v_values_list):
-    plt.figure(figsize=(10, 6))
-    x_values = np.linspace(0, time_horizon, 100)
+def plot_calc_steps_comp(model, time_horizon, calc_steps_list, block_plot):
+    """Plots the sum of cumulated outflow that reached the target at time t until the time horizon
+    for every number of given calculation steps. If block_plot is True then every following plot after
+    this doesn't show up before this plot is closed."""
 
-    for i, (model_ints, model_vals) in enumerate(zip(v_intervals_list, v_values_list)):
-        y_values = []
-        for x in x_values:
-            y_values.append(get_sum_of_outflow_until_x(x, model_ints, model_vals))
-        plt.plot(x_values, y_values, label=f'Calc_steps: {calculation_steps_list[i]}')
+    plt.figure(figsize=(10, 6))
+    x_vals = np.linspace(0,time_horizon, 100)
+
+    for i, calc_step in enumerate(calc_steps_list):
+        model.run_fea(calc_step, time_horizon)
+        y_vals = [get_sum_of_outflow_until_t(x,model.edges) for x in x_vals]
+        plt.plot(x_vals, y_vals, label=f'Calc_steps: {calc_step}')
 
     plt.xlabel('Time')
     plt.ylabel('Sum of outflow')
@@ -169,13 +175,4 @@ def plot_compare_calc_steps(time_horizon, calculation_steps_list, v_intervals_li
     plt.legend()
     plt.grid()
 
-    plt.show()
-
-# test_u_ints = [[(0, 8), (8, 9), (9, 20)]]
-# test_u_vals = [[10, 0, 10]]
-# test_v_ints, test_v_vals = get_v_of_stepfunction(test_u_ints[0], test_u_vals[0], 4, 0.05)
-#
-# print(test_v_ints)
-# print(test_v_vals)
-# plot_edge_flows(test_u_ints, test_u_vals, [test_v_ints], [test_v_vals])
-# plot_single_edge_volume_over_time(test_u_ints[0], test_u_vals[0], test_v_ints, test_v_vals)
+    plt.show(block=block_plot)

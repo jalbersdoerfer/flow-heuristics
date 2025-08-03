@@ -1,3 +1,5 @@
+import copy
+
 import model
 import plot_model_data as pmd
 
@@ -22,29 +24,31 @@ TIME_DELTA = 1
 CALCULATION_HORIZON = 40
 
 # create the model with the given parameters
-model = model.NetworkFlowModel(LIST_OF_ALPHAS, LIST_OF_BETAS, SERVICE_RATE, TIME_HORIZON)
-
+#model = model.NetworkFlowModel(LIST_OF_ALPHAS, LIST_OF_BETAS, SERVICE_RATE, TIME_HORIZON)
+model = model.NetworkFlowModel([4], [0.05], 10, 30)
 
 #################################### Fastest Edge Algorithm ####################################
 # run the fastest edge algorithm with the given parameters (CAUTION: AFTER RUNNING, THE STATE OF THE ALGORITHM
 #  IS DIFFERENT (THE EDGES HAVE FLOWS NOW))
-model.run_fea(TIME_DELTA, CALCULATION_HORIZON)
+model.run_fea(calculation_steps=1, calculation_horizon=TIME_HORIZON)
 
 
 ####### Plot Model Data #######
 # Plot Edge traveltime over time
 pmd.plot_edge_traveltimes(model, CALCULATION_HORIZON, TIME_DELTA, block_plot=False)
 # Plot inflow distribution over time
-pmd.plot_inflow_distribution(model, block_plot=False)
+pmd.plot_inflow_distribution(model, TIME_HORIZON, block_plot=False)
 # Plot edge flows over time
 pmd.plot_edge_flows(model, block_plot=False)
 # Plot the cumulated sum of flow that has reached the target until time t
-pmd.plot_sum_of_outflow_until_time_horizon(model, TIME_HORIZON, block_plot=True)
+pmd.plot_sum_of_outflow_until_time_horizon(model, TIME_HORIZON, block_plot=False)
 
 # comparing if more calculation steps leat to a grater outflow
 calculation_steps = [1,2,3,4,5,6,7,100]
 # Plot the cumulated sum of outflow that has reached the target until t for the algorithm with different numbers of
 # calculation steps
-#model.plot_calc_steps_comp(calculation_steps) !!!!!!!!!!!!
+# use a copy of the model for this plot
+model2 = copy.deepcopy(model)
+pmd.plot_calc_steps_comp(model2, TIME_HORIZON, calculation_steps, block_plot=True)
 
 # pmd.plot_compare_calc_steps(time_horizon, calculation_steps_list, v_intervals_list, v_values_list)

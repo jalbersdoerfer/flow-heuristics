@@ -42,37 +42,52 @@ class NetworkFlowModel:
 
 
 
-    def run_fea(self, time_delta, calculation_horizon):
+    def run_fea(self, calculation_steps, calculation_horizon):
         """Runs the fastest edge algorithm on the model with the given calculation steps.
         After the running the method the 'state' of the algorithm changes. The edges have flows that describe the
         network flow over time through the model."""
 
-        # Generate the list with the evaluation points
-        evaluation_points = np.arange(0, calculation_horizon, time_delta).tolist()
+        # Clear the model (inflow and outflow function) before running the algorithm
+        for e in self.edges:
+            e.clear_edge()
 
-        ### Generates the data of the fastest-edge algorithm ###
-        for index, t in enumerate(evaluation_points):
-            # only enter the loop if t is smaller than the last evaluation point
-            if t < evaluation_points[-1]:
-                # get the fastest edge of the model at time t
-                fastest_edge = self.get_fastest_edge(t)
-                # check if the flow on the fastest edge can reach the target before T
-                remaining_time = self.time_horizon - t
-                # get the time interval for which the flow is constant
-                current_interval = (evaluation_points[index], evaluation_points[index + 1])
-
-                if fastest_edge.get_travel_time(t) < remaining_time:
-                    # send the service rate for the current interval into the fastest edge
-                    # and send 0 flow into the other edges
-                    for e in self.edges:
-                        if e == fastest_edge:
-                            e.add_flow(current_interval, self.service_rate)
-                        else:
-                            e.add_flow(current_interval, 0)
-                # if new flow can't reach the target node stop sending flow for the remaining evaluation points
+        if calculation_steps == 1:
+            # get the fastest edge of the model at time t
+            fastest_edge = self.get_fastest_edge(0)
+            # fill the edges
+            for e in self.edges:
+                if e == fastest_edge:
+                    e.add_flow((0, calculation_horizon), self.service_rate)
                 else:
-                    for e in self.edges:
-                        e.add_flow(current_interval, 0)
+                    e.add_flow((0, calculation_horizon), 0)
+        else:
+            # Generate the list with the evaluation points
+            time_delta = calculation_horizon / calculation_steps
+            evaluation_points = np.arange(0, calculation_horizon+1, time_delta).tolist()
+
+            ### Generates the data of the fastest-edge algorithm ###
+            for index, t in enumerate(evaluation_points):
+                # only enter the loop if t is smaller than the last evaluation point
+                if t < evaluation_points[-1]:
+                    # get the fastest edge of the model at time t
+                    fastest_edge = self.get_fastest_edge(t)
+                    # check if the flow on the fastest edge can reach the target before T
+                    remaining_time = self.time_horizon - t
+                    # get the time interval for which the flow is constant
+                    current_interval = (evaluation_points[index], evaluation_points[index + 1])
+
+                    if fastest_edge.get_travel_time(t) < remaining_time:
+                        # send the service rate for the current interval into the fastest edge
+                        # and send 0 flow into the other edges
+                        for e in self.edges:
+                            if e == fastest_edge:
+                                e.add_flow(current_interval, self.service_rate)
+                            else:
+                                e.add_flow(current_interval, 0)
+                    # if new flow can't reach the target node stop sending flow for the remaining evaluation points
+                    else:
+                        for e in self.edges:
+                            e.add_flow(current_interval, 0)
 
         # Set the model_filled parameter to true since the model edges have values now
         self.model_filled = True
