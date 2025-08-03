@@ -6,7 +6,7 @@ import plot_model_data as pmd
 class NetworkFlowModel:
     """This class represents a network model with parallel edges between two nodes. The time a flow particle needs
     to travel through an edge depends linear on the current volume of flow on the edge. After initializing
-    the edges do not have a flow on them."""
+    the edges do not contain flow (inflow and outflow functions)."""
 
     def __init__(self, alphas, betas, service_rate, time_horizon):
         self.edges = [edge.Edge(alpha, beta) for alpha, beta in zip(alphas, betas)]

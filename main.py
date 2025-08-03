@@ -1,6 +1,6 @@
 import model
 
-##### Model parameters #####
+#################################### Model  ####################################
 
 # list of the edge alphas
 LIST_OF_ALPHAS = [4, 8, 6, 2]
@@ -23,6 +23,8 @@ CALCULATION_HORIZON = 40
 # create the model with the given parameters
 model = model.NetworkFlowModel(LIST_OF_ALPHAS, LIST_OF_BETAS, SERVICE_RATE, TIME_HORIZON)
 
+
+#################################### Fastest Edge Algorithm ####################################
 # run the fastest edge algorithm with the given parameters (CAUTION: AFTER RUNNING, THE STATE OF THE ALGORITHM
 #  IS DIFFERENT (THE EDGES HAVE FLOWS NOW))
 model.run_fea(TIME_DELTA, CALCULATION_HORIZON)
@@ -38,13 +40,10 @@ model.plot_edge_flows(block_plot=False)
 # Plot the cumulated sum of flow that has reached the target until time t
 model.plot_sum_of_outflow_until_time_horizon(TIME_HORIZON, block_plot=True)
 
-# ### comparing if smaller intervals make a grater outflow
-# v_intervals_list = []
-# v_values_list = []
-# calculation_steps_list = [1,2,3,4,5,6,7,100]
-# for steps in calculation_steps_list:
-#     v_ints, v_vals = run_model(list_of_alphas, list_of_betas, time_horizon, steps, serve_rate, False)
-#     v_intervals_list.append(v_ints)
-#     v_values_list.append(v_vals)
-#
+# comparing if more calculation steps leat to a grater outflow
+calculation_steps = [1,2,3,4,5,6,7,100]
+# Plot the cumulated sum of outflow that has reached the target until t for the algorithm with different numbers of
+# calculation steps
+model.plot_calc_steps_comp(calculation_steps)
+
 # pmd.plot_compare_calc_steps(time_horizon, calculation_steps_list, v_intervals_list, v_values_list)
