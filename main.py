@@ -28,7 +28,7 @@ model = model.NetworkFlowModel(LIST_OF_ALPHAS, LIST_OF_BETAS, SERVICE_RATE, TIME
 #################################### Fastest Edge Algorithm ####################################
 # run the fastest edge algorithm with the given parameters (CAUTION: AFTER RUNNING, THE STATE OF THE ALGORITHM
 #  IS DIFFERENT (THE EDGES HAVE FLOWS NOW))
-model.run_fea(calculation_steps=4, calculation_horizon=TIME_HORIZON)
+model.run_fea(calculation_steps=30, calculation_horizon=TIME_HORIZON)
 
 ####### Plot Model Data #######
 # Plot Edge traveltime over time
@@ -47,3 +47,8 @@ calculation_steps = [1,2,3,4,5,6,7,30,100]
 # use a copy of the model for this plot
 model2 = copy.deepcopy(model)
 pmd.plot_calc_steps_comp(model2, TIME_HORIZON, calculation_steps, block_plot=True)
+
+# ################################### Random Search Algorithm ####################################
+# # Set the maximal number of experiments the rsa should do
+# max_num_samples = 200
+# pmd.plot_compare_rsa_samples(model, max_num_samples)

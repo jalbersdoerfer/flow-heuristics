@@ -1,6 +1,7 @@
 import edge
 import numpy as np
 import math
+import random
 
 class NetworkFlowModel:
     """This class represents a network model with parallel edges between two nodes. The time a flow particle needs
@@ -39,7 +40,19 @@ class NetworkFlowModel:
 
         return fastest_edge
 
+    def random_float_sample(self, random_seed=0):
+        """Returns a random inflow value for every edge so that the sum of the edges is the service rate of the
+        model."""
+        # Set the random seed for reproduction of the results. If seed is 0 just use random numbers every time
+        if random_seed !=0:
+            random.seed(random_seed)
+        # Generate a list with random numbers in [0,1]
+        random_numbers = [random.random() for _ in self.edges]
+        # Normalize the numbers so that their sum is the service_rate
+        total_sum = sum(random_numbers)
+        normalized_numbers = [(num/total_sum) * self.service_rate for num in random_numbers]
 
+        return normalized_numbers
 
     def run_fea(self, calculation_steps, calculation_horizon):
         """Runs the fastest edge algorithm on the model with the given calculation steps.
@@ -87,6 +100,42 @@ class NetworkFlowModel:
                     else:
                         for e in self.edges:
                             e.add_flow(current_interval, 0)
+
+        # Set the model_filled parameter to true since the model edges have values now
+        self.model_filled = True
+
+    def run_rsa(self, num_samples):
+        """Runs the random search algorithm on the model and sends the best distribution of flow that
+        generated the highest cumulated outflow until the time horizon into the edges.
+        The num_samples variable decides how many random samples are made until the best sample gets returned.
+        After the running the method the 'state' of the algorithm changes. The edges have flows that describe
+        the network flow over time through the model."""
+
+        # Clear the model (inflow and outflow function) before running the algorithm
+        for e in self.edges:
+            e.clear_edge()
+
+        best_outflow = 0
+        best_sample = []
+
+        for i in range(num_samples):
+            # generate a random inflow for every edge
+            edge_inflows = self.random_float_sample()
+            # fill the edge inflows with the given numbers
+            for e, flow in zip(self.edges, edge_inflows):
+                e.add_flow((0,self.time_horizon), flow)
+            # Calculate the cumulated outflow for the given distribution
+            outflow = sum([e.outflow.get_sum_of_flow(self.time_horizon) for e in self.edges])
+            # update the best outflow and best sample if necessary
+            if outflow > best_outflow:
+                best_outflow = outflow
+                best_sample = edge_inflows
+            # clear the edges to start with empty edges again in the next loop
+            for e in self.edges:
+                e.clear_edge()
+        # After all experiments are done send the best flow distribution into the edges
+        for e, flow in zip(self.edges, best_sample):
+            e.add_flow((0,self.time_horizon), flow)
 
         # Set the model_filled parameter to true since the model edges have values now
         self.model_filled = True

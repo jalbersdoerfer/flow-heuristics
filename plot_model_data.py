@@ -176,3 +176,48 @@ def plot_calc_steps_comp(model, time_horizon, calc_steps_list, block_plot):
     plt.grid()
 
     plt.show(block=block_plot)
+
+def plot_compare_rsa_samples(model, max_samples):
+    """Plots the cumulated outflow over the number of experiments used in the random search algorithm. It also
+    plots the average best inflow over all experiments. The max_samples is the maximum number of samples
+    for the rsa algorithm."""
+
+    x_values = np.arange(0, max_samples)
+    y_values = []
+    distributions = []
+
+    # run the rsa for each number of simulations and store the best distribution and the cumulated output for
+    # this distribution
+    for i in x_values:
+        # Run the rsa with given number of samples (i+1 to start with 1 sample and not with 0 which
+        # does not make any sense)
+        model.run_rsa(i+1)
+        # Compute the cumulated output of the system for the given number of simulations i
+        y_values.append(sum([e.outflow.get_sum_of_flow(model.time_horizon) for e in model.edges]))
+        # Get the best distribution
+        distributions.append([e.inflow.flow_values[0] for e in model.edges])
+
+    # Compute the average best distribution
+    averages = [sum(col) / len(col) for col in zip(*distributions)]
+
+    # plot the data
+    fig, (ax1, ax2) = plt.subplots(1,2, figsize=(10,6))
+
+    ax1.plot(x_values, y_values)
+    ax1.set_xlabel("Number of experiments")
+    ax1.set_ylabel("cumulated outflow")
+    ax1.set_title('Best outflow over n experiments')
+    ax1.grid()
+
+    # x-labels for bar chart
+    x_labels = [f'edge {i+1}' for i, e in enumerate(model.edges)]
+
+    ax2.bar(x_labels, averages)
+    ax2.set_xlabel('Edges')
+    ax2.set_ylabel('Average best inflow')
+    ax2.set_title('Average best edge inflows over all experiments')
+
+    plt.tight_layout()
+    plt.show()
+
+
