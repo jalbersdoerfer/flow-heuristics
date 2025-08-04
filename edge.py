@@ -28,6 +28,16 @@ class Edge:
         """Calculate the constant outflow value for a given constant inflow and constant outflow"""
         return constant_inflow / (self.beta * (constant_inflow - constant_outflow) + 1)
 
+    # def alt_gen_outflow(self):
+    #     # Set the initial outflow from [0,alpha] to 0.
+    #     self.outflow.time_intervals = [(0, self.alpha)]
+    #     self.outflow.flow_values = [0]
+    #     # set the left border of the next outflow interval to the right border of the one before
+    #     t_left = self.outflow.time_intervals[-1][1]
+    #     # calculate the right interval border which is t_left + tau(t_left)
+    #     t_right = self.get_interval_border(t_left)
+
+
     def generate_outflow_from_inflow(self, alpha, beta):
         """Generate the outflow function depending on the current inflow function of the edge."""
         # Set the outflow to 0 for (0, alpha) if outflow is empty

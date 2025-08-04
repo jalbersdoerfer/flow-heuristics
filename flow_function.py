@@ -58,13 +58,18 @@ class FlowFunction:
         outflow and the given inflow have constant values. It also returns the corresponding inflow and
         outflow values in these intervals."""
         # first get all the endpoints of the intervals of both flows
-        end_points = [(interval_a[1], interval_b[1]) for interval_a, interval_b in
-                      zip(self.time_intervals, inflow.time_intervals)]
-        end_points = [x for interval in end_points for x in interval]
+        end_points = [interval[1] for interval in self.time_intervals]
+        for interval in inflow.time_intervals:
+            end_points.append(interval[1])
+
         # add the 0 to the list
         end_points.append(0)
+        # make sure that every endpoint is only once in the list
         end_points = list(set(end_points))
         end_points.sort()
+        # cut the endpoints list at the last point where both the inflow and the outflow are known
+        last_point = min(self.time_intervals[-1][1], inflow.time_intervals[-1][1])
+        end_points = end_points[:end_points.index(last_point)+1]
 
         # build the structure
         # the combined intervals are the intervals between the endpoints

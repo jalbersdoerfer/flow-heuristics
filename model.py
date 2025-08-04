@@ -1,7 +1,6 @@
 import edge
 import numpy as np
 import math
-import plot_model_data as pmd
 
 class NetworkFlowModel:
     """This class represents a network model with parallel edges between two nodes. The time a flow particle needs
