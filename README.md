@@ -10,7 +10,7 @@ Dieses Projekt untersucht ein spezielles Optimierungsproblem aus der Fluss- und 
 
 > **Ziel:** Gegeben ist ein Netzwerk mit parallelen Kanten, deren Durchflusszeiten linear vom aktuellen Volumen abhängen. Der Fluss soll so verteilt werden, dass bis zu einem festen Zeithorizont **maximal viel Fluss am Zielknoten** ankommt.
 
-In meiner Bachelorarbeit werden drei Ansätze betrachtet:
+In meiner [Bachelorarbeit](bachelorthesis.pdf) werden drei Ansätze betrachtet:
 
 1. **Exakte Lösung**  
    Für den Fall, dass die Flussaufteilung zu Beginn festgelegt und nicht mehr geändert wird, kann das Problem als "mixed-integer nonlinear program" (MINLP) formuliert werden. Dadurch kann mit dem  **BARON-Solver** eine exakte Lösung ermittelt werden.
