@@ -1,34 +1,33 @@
 # Flow-Heuristics
 
-Optimierungsansatz zur Verteilung von Fluss auf parallele Kanten mit volumenabhängigen Durchflusszeiten.  
-Implementierung und Analyse im Rahmen meiner Bachelorarbeit in Mathematik an der Universität Passau.
+Optimization approach for distributing flow across parallel edges with volume-dependent transit times.  
+Implementation and analysis conducted as part of my Bachelor's thesis in Mathematics at the University of Passau.
 
 
-## Projektbeschreibung
+## Project Description
 
-Dieses Projekt untersucht ein spezielles Optimierungsproblem aus der Fluss- und Netzwerktheorie:
+This project investigates a specific optimization problem from flow and network theory:
 
-> **Ziel:** Gegeben ist ein Netzwerk mit parallelen Kanten, deren Durchflusszeiten linear vom aktuellen Volumen abhängen. Der Fluss soll so verteilt werden, dass bis zu einem festen Zeithorizont **maximal viel Fluss am Zielknoten** ankommt.
+> **Goal:** Given a network with  two nodes and parallel edges between those nodes whose transit times increase linearly with the current volume, distribute the flow such that **the maximum possible amount arrives at the sink node within a fixed time horizon**.
 
-In meiner [Bachelorarbeit](bachelorthesis.pdf) werden drei Ansätze betrachtet:
+In my [Bachelor's Thesis](bachelorthesis.pdf), three approaches are studied:
 
-1. **Exakte Lösung**  
-   Für den Fall, dass die Flussaufteilung zu Beginn festgelegt und nicht mehr geändert wird, kann das Problem als "mixed-integer nonlinear program" (MINLP) formuliert werden. Dadurch kann mit dem  **BARON-Solver** eine exakte Lösung ermittelt werden.
+1. **Exact Solution**  
+   For the case where the flow distribution is fixed at the start and cannot be changed afterwards, the problem can be formulated as a *Mixed-Integer Nonlinear Program (MINLP)*. Using the **BARON solver**, an exact solution can be obtained.
 
-2. **Heuristik 1 – Statische Aufteilung**  
-   Eine Heuristik zur einmaligen Anfangsaufteilung des Flusses.
+2. **Heuristic 1 – Static Distribution**  
+   A heuristic that assigns flow once at the beginning and keeps the distribution constant.
 
-3. **Heuristik 2 – Dynamische Routenwahl (Hauptteil der Implementierung)**  
-   Der Fluss wird zu bestimmten Zeitpunkten auf die **aktuell schnellste Kante** umgeleitet.  
-   Ziel ist es, die Effizienz dieser Strategie im Vergleich zur exakten Lösung und der statischen Heuristik zu analysieren.
+3. **Heuristic 2 – Dynamic Routing (Main Implementation)**  
+   Flow is redirected to the **currently fastest edge** at specific time steps.  
+   The goal is to evaluate the efficiency of this strategy compared to the exact solution and the static heuristic.
 
-Die Implementierung dient sowohl der **praktischen Umsetzung** als auch der **experimentellen Untersuchung** des Algorithmusverhaltens. Die vollständige Bachelorarbeit befindet sich im Hauptverzeichnis.
+The implementation serves both as a **practical realization** and as an **experimental study** of algorithmic behavior. The full thesis is included in the main directory.
 
 
-## Technologien und Methoden
+## Technologies and Methods
 
-- **Programmiersprache:** Python  
-- **Optimierung:** Mixed-Integer Nonlinear Programming (MINLP)  
-- **Solver:** BARON
-- **Algorithmenentwicklung:** Eigene Heuristiken in Python  
-
+- **Programming Language:** Python  
+- **Optimization:** Mixed-Integer Nonlinear Programming (MINLP)  
+- **Solver:** BARON  
+- **Algorithm Development:** Custom heuristics implemented in Python
